@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "funnel": {
+    "name": "Team signups",
+    "steps": [
+      { "event": "signup_started" },
+      { "event": "signup_completed", "filters": { "plan": "team" } }
+    ]
+  },
+  "baseline": [
+    { "event": "signup_started" },
+    { "event": "signup_completed", "properties": { "plan": "team" } }
+  ],
+  "candidate": [
+    { "event": "signup_started" },
+    { "event": "signup_completed", "properties": { "tier": "team" } }
+  ]
+}
