@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <title>Team signup</title>
+  <form>
+    <label>Team name <input required></label>
+    <button>Create team</button>
+  </form>
+  <p role="status"></p>
+  <script src="/sdk.js"></script>
+  <script>
+    posthog.init('synthetic-test-key', {
+      api_host: location.origin,
+      persistence: 'memory',
+      // Emit test events in headless Chromium. All requests stay inside the fixture.
+      opt_out_useragent_filter: true,
+      capture_pageview: false,
+      capture_pageleave: false,
+      autocapture: false,
+      disable_external_dependency_loading: true,
+      advanced_disable_decide: true,
+      disable_session_recording: true,
+      request_queue_config: { flush_interval_ms: 250 },
+    });
+
+    document.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      posthog.capture('signup_started', { plan: 'not-approved-on-this-step' });
+      posthog.capture('unrelated_event', { internal: 'private' });
+      const key = location.pathname === '/renamed' ? 'tier' : 'plan';
+      posthog.capture('signup_completed', {
+        [key]: 'team',
+        team_name: document.querySelector('input').value,
+        email: 'synthetic@example.test',
+      });
+      document.querySelector('[role=status]').textContent = 'Team created';
+    });
+  </script>
+</html>

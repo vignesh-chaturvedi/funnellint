@@ -6,9 +6,9 @@ Imagine a signup page still works after a refactor. Its completion event now sen
 `tier: "team"` where a saved report expects `plan: "team"`. A browser test can pass
 while the report misses the conversion. FunnelLint checks for that mismatch before deployment.
 
-**Phase 2** · Import an ordered PostHog funnel and compare two local event traces
-through a read-only Model Context Protocol (MCP) server. Try the whole workflow with
-synthetic data and no account. Playwright capture is planned for Phase 3.
+**Phase 3** · Run the same Playwright journey on two builds and check their
+PostHog events against a saved funnel. Inspect the result locally or through
+the read-only Model Context Protocol (MCP) server.
 
 ## Try it locally
 
@@ -23,6 +23,22 @@ npm test
 
 The suite builds the TypeScript project, tests the matcher and importer, and runs
 an MCP client against the server. The API tests use a local mock PostHog instance.
+
+### See a tracking regression in Chromium
+
+```sh
+npx playwright install --only-shell chromium
+npm run test:browser
+```
+
+The [browser test](test/signup.spec.mjs) imports a synthetic PostHog insight
+through MCP. Both builds show **Team created**. The candidate sends `tier`
+instead of `plan`, so FunnelLint reports a step 2 regression. The test passes
+when it catches the defect, confirms the same report through MCP and verifies
+the repaired build. The fixture uses the real PostHog JavaScript SDK and
+fulfills requests locally. No account or running app is required.
+
+### Import a definition offline
 
 Import the [synthetic signup insight](examples/team-signups.posthog.json) offline.
 
@@ -43,6 +59,79 @@ after `-` to save it. The command refuses to overwrite an existing file.
   ]
 }
 ```
+
+## Check your own Playwright journey
+
+Build this checkout with `npm run build`. In a project using `@playwright/test`,
+run `npm install --save-dev /absolute/path/to/funnellint` with the path to this
+checkout. Save your [imported definition](#import-a-saved-posthog-funnel) beside
+your test as `team-signups.json`.
+
+The example assumes each test build sends a single signup batch to its own
+`/e/` proxy. Replace the URLs, endpoint, locators and completion signal to match
+your test app. Use synthetic accounts and a test ingestion endpoint.
+
+```ts
+import { test, expect } from '@playwright/test';
+import { checkPostHog } from 'funnellint/playwright';
+import funnel from './team-signups.json' with { type: 'json' };
+
+test('team signup still counts', async ({ browser }) => {
+  const { report, warnings } = await checkPostHog({
+    browser,
+    funnel,
+    baseline: 'https://before.example.test/signup',
+    candidate: 'https://after.example.test/signup',
+    endpoint: '/e/',
+    allowProperties: { signup_completed: ['plan', 'tier'] },
+    async journey(page, url) {
+      await page.goto(url);
+      await page.getByLabel('Team name').fill('Synthetic team');
+      const endpoint = new URL('/e/', url);
+      await Promise.all([
+        page.waitForResponse(response => {
+          const target = new URL(response.url());
+          return response.request().method() === 'POST' &&
+            target.origin === endpoint.origin && target.pathname === endpoint.pathname;
+        }),
+        page.getByRole('button', { name: 'Create team' }).click(),
+      ]);
+      await expect(page.getByRole('status')).toHaveText('Team created');
+      return { complete: true };
+    },
+  });
+  expect(report.status, JSON.stringify({ report, warnings })).toBe('pass');
+});
+```
+
+The helper returns `report`, per-build `warnings` and an `input` object you can
+give directly to `check_funnel`. Review the selected values before sharing.
+Playwright runs in your test process. The MCP server never runs browser code.
+
+### Capture boundaries
+
+- Each build gets an isolated page with service workers blocked. The helper
+  observes [Playwright requests](https://playwright.dev/docs/network) from
+  that page and closes the context after the journey. UI failures still
+  fail the Playwright test.
+- Use the exact ingestion origin and path, including any trailing slash,
+  or a root-relative proxy path. Only matching POST bodies are decoded.
+  The helper observes traffic and leaves delivery to the app. Mock the
+  endpoint in your test if events must stay local.
+- The trace keeps only funnel event names and the scalar properties you
+  explicitly allow per event. Include every filter key. Add possible
+  replacement keys such as `tier` to enable rename suggestions. The allowlist
+  applies to FunnelLint output. Playwright trace files have their own settings.
+- Only return `{ complete: true }` when all relevant events have been emitted
+  by the observed page. For batched traffic, wait for a known final flush.
+  If server events, popups or a pending batch make coverage uncertain, omit
+  the return value. Unconfirmed or empty captures return **inconclusive**.
+- Events follow request and batch order. The decoder supports JSON events,
+  arrays and `batch` envelopes, gzip and base64. Missing filter permissions,
+  invalid payloads, non-scalar selected values, bodies over 1 MiB before or
+  after decoding, and traces over 1,000 selected events make the result
+  **inconclusive**. The [fixture](test/fixtures/signup.html) shows how to
+  enable SDK events for a headless browser in a test environment.
 
 ## Connect an MCP client
 
@@ -194,7 +283,7 @@ delivery to an analytics provider or predict a production conversion rate.
 | 0 · Setup · Complete | Local MCP server, synthetic example, and an end-to-end smoke test |
 | 1 · Comparison · Complete | Match ordered events and exact property filters. Report the first mismatch or missing evidence. |
 | 2 · PostHog · Complete | Import a saved funnel into a small, versioned local definition. |
-| 3 · Playwright | Capture allowlisted fields during a test and compare the baseline with a candidate build. |
+| 3 · Playwright · Complete | Capture allowlisted fields during a test and compare the baseline with a candidate build. |
 | 4 · Automation | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
 
 ## Contributing

@@ -2,21 +2,12 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { connectClient } from './mcp-client.mjs';
 import insight from '../examples/team-signups.posthog.json' with { type: 'json' };
 
 async function connect(t, env = {}) {
-  const client = new Client({ name: 'funnellint-test', version: '1.0.0' });
+  const client = await connectClient(env);
   t.after(() => client.close());
-
-  const transport = new StdioClientTransport({
-    command: process.execPath,
-    env,
-    args: [fileURLToPath(new URL('../dist/cli.js', import.meta.url))],
-  });
-  await client.connect(transport);
   return client;
 }
 

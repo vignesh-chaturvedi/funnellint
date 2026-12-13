@@ -58,6 +58,10 @@ export const checkOutput = z.object({
 });
 
 export type CheckInput = z.output<typeof checkInput>;
+// TypeScript widens schemaVersion when importing JSON. Validate it at the input boundary.
+export type FunnelSource = Omit<z.input<typeof versionedFunnel>, 'schemaVersion'> & {
+  schemaVersion?: number | undefined;
+};
 export type CheckResult = z.output<typeof checkOutput>;
 export type Issue = z.output<typeof issue>;
 export type Step = z.output<typeof step>;
