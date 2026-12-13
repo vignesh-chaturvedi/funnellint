@@ -14,8 +14,14 @@ const step = z.strictObject({ event: name, filters: properties.optional() });
 const event = z.strictObject({ event: name, properties: properties.optional() });
 const trace = z.array(event).describe('Events in order from one run, with flat, sanitized properties.');
 
+export const versionedFunnel = z.strictObject({
+  schemaVersion: z.literal(1),
+  name,
+  steps: z.array(step).min(1),
+});
+
 export const checkInput = z.strictObject({
-  funnel: z.strictObject({ name, steps: z.array(step).min(1) }),
+  funnel: versionedFunnel.partial({ schemaVersion: true }),
   baseline: trace.optional(),
   candidate: trace.optional(),
   baselineComplete: z.boolean().optional().describe('Set false for a partial or uncertain baseline.'),

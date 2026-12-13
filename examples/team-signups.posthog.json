@@ -1,0 +1,33 @@
+{
+  "id": 42,
+  "short_id": "SignUp42",
+  "name": "Team signups",
+  "query": {
+    "kind": "InsightVizNode",
+    "source": {
+      "kind": "FunnelsQuery",
+      "series": [
+        { "kind": "EventsNode", "event": "signup_started" },
+        {
+          "kind": "EventsNode",
+          "event": "signup_completed",
+          "properties": [
+            { "type": "event", "key": "plan", "operator": "exact", "value": ["team"] }
+          ]
+        }
+      ],
+      "interval": "day",
+      "dateRange": { "date_from": "-7d" },
+      "properties": [],
+      "funnelsFilter": {
+        "funnelOrderType": "ordered",
+        "funnelWindowInterval": 14,
+        "funnelWindowIntervalUnit": "day",
+        "funnelVizType": "steps",
+        "exclusions": []
+      },
+      "breakdownFilter": { "breakdown_type": "event" },
+      "filterTestAccounts": false
+    }
+  }
+}
