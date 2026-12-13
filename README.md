@@ -6,9 +6,10 @@ Imagine a signup page still works after a refactor. Its completion event now sen
 `tier: "team"` where a saved report expects `plan: "team"`. A browser test can pass
 while the report misses the conversion. FunnelLint checks for that mismatch before deployment.
 
-**Phase 3** · Run the same Playwright journey on two builds and check their
-PostHog events against a saved funnel. Inspect the result locally or through
-the read-only Model Context Protocol (MCP) server.
+Run the same Playwright journey on two builds and compare their PostHog
+events against a saved funnel. The [CLI](#check-from-the-command-line),
+[GitHub Action](#use-the-github-action) and read-only [Model Context Protocol
+(MCP) server](#connect-an-mcp-client) share the same checker.
 
 ## Try it locally
 
@@ -21,8 +22,13 @@ npm ci
 npm test
 ```
 
-The suite builds the TypeScript project, tests the matcher and importer, and runs
-an MCP client against the server. The API tests use a local mock PostHog instance.
+Try the [synthetic signup](src/team-signups.json) without a browser or PostHog
+account. This example intentionally exits with code `1`. Look for the missing
+`plan` property at step 2 and the possible rename to `tier`.
+
+```sh
+node dist/cli.js check src/team-signups.json
+```
 
 ### See a tracking regression in Chromium
 
@@ -37,6 +43,15 @@ instead of `plan`, so FunnelLint reports a step 2 regression. The test passes
 when it catches the defect, confirms the same report through MCP and verifies
 the repaired build. The fixture uses the real PostHog JavaScript SDK and
 fulfills requests locally. No account or running app is required.
+
+Replay any of the three [browser captures](#check-from-the-command-line)
+without starting Chromium again.
+
+```sh
+node dist/cli.js check test-results/signup-pass.json
+node dist/cli.js check test-results/signup-regression.json
+node dist/cli.js check test-results/signup-inconclusive.json
+```
 
 ### Import a definition offline
 
@@ -59,6 +74,77 @@ after `-` to save it. The command refuses to overwrite an existing file.
   ]
 }
 ```
+
+## Check from the command line
+
+`funnellint check <file|-> [--json]` takes the same [input object](#check-a-funnel)
+as `check_funnel`, including the two completeness flags. Use `-` for stdin.
+An installed `funnellint` binary and `node dist/cli.js` in this checkout accept
+the same arguments. With no arguments, the binary serves MCP over stdio.
+
+```sh
+node dist/cli.js check - --json < src/team-signups.json
+```
+
+| Exit | Result | Meaning |
+| --- | --- | --- |
+| 0 | `pass` | Both traces match. |
+| 1 | `regression` | A complete candidate fails after a passing baseline. |
+| 2 | `inconclusive` | Evidence is missing or incomplete, or the baseline fails. |
+| 3 | No verdict | Check the arguments, file or JSON schema. |
+
+`--json` prints the structured MCP report on stdout, including for exits 1
+and 2. Input errors go to stderr. Local reports can include filter values,
+so use sanitized inputs and review them before sharing.
+
+## Use the GitHub Action
+
+Add this step after producing the check input in the same job. The
+[packaged action](action.yml) reads a JSON file inside the workspace.
+It runs offline without a PostHog key, npm install or write permissions.
+
+```yaml
+- name: Check signup tracking
+  id: signup
+  uses: vignesh-chaturvedi/funnellint@main
+  with:
+    file: test-results/signup.json
+    fail-on: regression
+```
+
+For reproducible runs, replace `main` with a reviewed full commit SHA.
+Choose how to handle findings with `fail-on`.
+
+| Setting | Pass | Regression | Inconclusive |
+| --- | --- | --- | --- |
+| `never` (default) | Pass | Warn | Warn |
+| `regression` | Pass | Fail | Warn |
+| `non-pass` | Pass | Fail | Fail |
+
+A missing file, invalid input or unknown policy always fails the step.
+The Action writes a job summary and sets `status`, `trace`, `step` and `reason`
+outputs before applying the policy. For example, use
+`${{ steps.signup.outputs.status }}` in a later step. Unavailable fields
+are empty. The summary can show short event and property identifiers.
+It omits the raw traces, funnel name and filter values.
+
+### Save the input from Playwright
+
+In the [journey below](#check-your-own-playwright-journey), keep `input`
+from the result of `checkPostHog`. When the Action controls whether a
+finding blocks CI, replace the final report assertion with this file write.
+Keep the UI assertions in the journey.
+
+```ts
+import { mkdir, writeFile } from 'node:fs/promises';
+
+// Inside the test, after const { input } = await checkPostHog(...).
+await mkdir('test-results', { recursive: true });
+await writeFile('test-results/signup.json', JSON.stringify(input), { mode: 0o600 });
+```
+
+Use a separate filename for each journey. The [CI workflow](.github/workflows/ci.yml)
+checks the same repaired signup capture through both the CLI and the Action.
 
 ## Check your own Playwright journey
 
@@ -284,9 +370,14 @@ delivery to an analytics provider or predict a production conversion rate.
 | 1 · Comparison · Complete | Match ordered events and exact property filters. Report the first mismatch or missing evidence. |
 | 2 · PostHog · Complete | Import a saved funnel into a small, versioned local definition. |
 | 3 · Playwright · Complete | Capture allowlisted fields during a test and compare the baseline with a candidate build. |
-| 4 · Automation | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
+| 4 · Automation · Complete | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
 
 ## Contributing
+
+Run `npm test` for unit, CLI, Action and MCP tests. Run `npm run test:browser`
+for the [Chromium suite](#see-a-tracking-regression-in-chromium). After changing
+the checker or Action, run `npm run build:action` and commit `action/index.cjs`
+with the source. Tests verify that the committed bundle matches the source.
 
 [Open an issue](https://github.com/vignesh-chaturvedi/funnellint/issues) with a small, synthetic
 example of a tracking failure. Include what the report expects and what the browser emitted.

@@ -1,4 +1,4 @@
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 const name = z.string().regex(/\S/, 'Expected a non-blank name');
 const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);

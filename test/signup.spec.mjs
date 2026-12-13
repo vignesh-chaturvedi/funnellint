@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { checkPostHog } from 'funnellint/playwright';
@@ -50,7 +52,14 @@ const options = {
   journey: signup,
 };
 
-test('both signups succeed but the candidate breaks the saved PostHog funnel', async ({ browser }) => {
+// Export only the synthetic inputs so the CLI and Action can replay these exact checks.
+async function saveInput(testInfo, name, input) {
+  const directory = testInfo.project.outputDir;
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, name), JSON.stringify(input, null, 2) + '\n', { mode: 0o600 });
+}
+
+test('both signups succeed but the candidate breaks the saved PostHog funnel', async ({ browser }, testInfo) => {
   const { input, report, warnings } = await checkPostHog({ browser, funnel, ...options });
   expect(warnings).toEqual({ baseline: [], candidate: [] });
   expect(input).toEqual({
@@ -64,14 +73,16 @@ test('both signups succeed but the candidate breaks the saved PostHog funnel', a
   expect(report.issue).toMatchObject({ step: 2, property: 'plan', possibleRename: 'tier' });
   const checked = await client.callTool({ name: 'check_funnel', arguments: input });
   expect(checked.structuredContent).toEqual(report);
+  await saveInput(testInfo, 'signup-regression.json', input);
 });
 
-test('restoring the property makes the same check pass', async ({ browser }) => {
+test('restoring the property makes the same check pass', async ({ browser }, testInfo) => {
   const result = await checkPostHog({ browser, funnel, ...options, candidate: origin + '/repaired' });
   expect(result.report.status).toBe('pass');
+  await saveInput(testInfo, 'signup-pass.json', result.input);
 });
 
-test('unconfirmed captures stay inconclusive and unrelated requests are ignored', async ({ browser }) => {
+test('unconfirmed captures stay inconclusive and unrelated requests are ignored', async ({ browser }, testInfo) => {
   const result = await checkPostHog({
     browser, funnel, ...options,
     async journey(page, url) {
@@ -91,6 +102,7 @@ test('unconfirmed captures stay inconclusive and unrelated requests are ignored'
   expect(result.warnings.candidate).toHaveLength(1);
   expect(result.report.status).toBe('inconclusive');
   expect(result.report.issue).toEqual({ trace: 'candidate', reason: 'incomplete_trace' });
+  await saveInput(testInfo, 'signup-inconclusive.json', result.input);
 });
 
 test('a failing UI assertion propagates and the isolated page is closed', async ({ browser }) => {

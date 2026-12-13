@@ -1,0 +1,25 @@
+name: FunnelLint
+description: Check a saved analytics funnel against baseline and candidate event traces.
+branding:
+  icon: filter
+  color: blue
+inputs:
+  file:
+    description: Workspace-relative path to a check_funnel input JSON file.
+    required: true
+  fail-on:
+    description: Use never for warnings, regression for confirmed regressions, or non-pass to require a pass.
+    required: false
+    default: never
+outputs:
+  status:
+    description: The funnel verdict. One of pass, regression or inconclusive.
+  trace:
+    description: The affected trace, baseline or candidate, when applicable.
+  step:
+    description: The one-based step number when known.
+  reason:
+    description: The first issue code, empty on a pass.
+runs:
+  using: node24
+  main: action/index.cjs

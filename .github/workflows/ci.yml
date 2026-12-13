@@ -27,3 +27,15 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
+      - name: Check the repaired browser journey with the CLI
+        run: node dist/cli.js check test-results/signup-pass.json
+      - name: Check the same capture with the packaged action
+        id: funnel
+        uses: ./
+        with:
+          file: test-results/signup-pass.json
+          fail-on: non-pass
+      - name: Verify the action returned a verdict
+        env:
+          STATUS: ${{ steps.funnel.outputs.status }}
+        run: test "$STATUS" = pass
