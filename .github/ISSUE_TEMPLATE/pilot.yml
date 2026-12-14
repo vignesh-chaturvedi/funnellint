@@ -1,0 +1,44 @@
+name: Pilot feedback
+description: Share what happened when you tried one journey
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please omit project URLs, keys, raw traces and customer data.
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Which setup did you try?
+      options:
+        - Browser demo
+        - CLI
+        - Playwright
+        - MCP client
+        - GitHub Action
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: What did you run?
+      options:
+        - Built-in example
+        - My own test project
+        - Repeat check on another change
+        - Blocked before first check
+    validations:
+      required: true
+  - type: input
+    id: minutes
+    attributes:
+      label: Roughly how long did the first useful result take?
+  - type: textarea
+    id: notes
+    attributes:
+      label: What was confusing or unexpected?
+      description: What verdict did you expect, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: followup
+    attributes:
+      label: Would you keep this check? What would change your answer?

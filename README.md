@@ -441,9 +441,11 @@ delivery to an analytics provider or predict a production conversion rate.
 | 7 · Package validation | Install a tarball in a [separate signup app](examples/signup/README.md) and check both builds. |
 | 8 · Examples and guides | Inspect the signup comparison, client setup and data flow. |
 | 9 · Distribution | [Try the interactive demo](https://vignesh-chaturvedi.github.io/funnellint/) or install a release. |
+| 10 · Early access | [Try one journey](docs/pilot.md) and share a sanitized result. |
 
-Next we want to hear which unsupported funnel rules block real projects.
-Share a synthetic example in [Issues](https://github.com/vignesh-chaturvedi/funnellint/issues).
+Which step took the most time to set up? Did the check catch a tracking issue
+that the UI test missed? [Share pilot feedback](https://github.com/vignesh-chaturvedi/funnellint/issues/new?template=pilot.yml)
+without credentials or customer data.
 
 ## Contributing
 
