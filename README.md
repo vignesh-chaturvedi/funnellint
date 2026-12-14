@@ -2,7 +2,7 @@
 
 ![FunnelLint — Catch broken tracking before you ship](docs/assets/banner.svg)
 
-[Quick start](#try-it-locally) · [MCP clients](docs/setup.md#connect-a-local-mcp-client) ·
+[Interactive demo](https://vignesh-chaturvedi.github.io/funnellint/) · [Quick start](#try-it-locally) · [MCP clients](docs/setup.md#connect-a-local-mcp-client) ·
 [Playwright](#check-your-own-playwright-journey) · [GitHub Action](#use-the-github-action) ·
 [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
@@ -31,6 +31,15 @@ If capture is incomplete, FunnelLint reports **inconclusive**. The
 ## Try it locally
 
 Use Node.js 24 or newer and npm.
+
+Download [funnellint-0.1.0.tgz](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.tgz)
+and run this from its directory. No PostHog account is needed for the demo.
+
+```sh
+npx --yes ./funnellint-0.1.0.tgz demo
+```
+
+Or build from source.
 
 ```sh
 git clone https://github.com/vignesh-chaturvedi/funnellint.git
@@ -133,13 +142,13 @@ It runs offline without a PostHog key, npm install or write permissions.
 ```yaml
 - name: Check signup tracking
   id: signup
-  uses: vignesh-chaturvedi/funnellint@main
+  uses: vignesh-chaturvedi/funnellint@v0.1.0
   with:
     file: test-results/signup.json
     fail-on: regression
 ```
 
-For reproducible runs, replace `main` with a reviewed full commit SHA.
+For reproducible runs, replace the version tag with a reviewed full commit SHA.
 Choose how to handle findings with `fail-on`.
 
 | Setting | Pass | Regression | Inconclusive |
@@ -431,6 +440,7 @@ delivery to an analytics provider or predict a production conversion rate.
 | 6 · Onboarding | Run an offline demo, initialize a project and diagnose PostHog access. |
 | 7 · Package validation | Install a tarball in a [separate signup app](examples/signup/README.md) and check both builds. |
 | 8 · Examples and guides | Inspect the signup comparison, client setup and data flow. |
+| 9 · Distribution | [Try the interactive demo](https://vignesh-chaturvedi.github.io/funnellint/) or install a release. |
 
 Next we want to hear which unsupported funnel rules block real projects.
 Share a synthetic example in [Issues](https://github.com/vignesh-chaturvedi/funnellint/issues).

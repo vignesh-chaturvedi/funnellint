@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 · 2026-12-14
 
 - Compare ordered events and exact property filters across two captures.
 - Distinguish regressions from missing evidence and suggest possible renames.

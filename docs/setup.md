@@ -1,5 +1,18 @@
 # First run
 
+Download the [versioned MCP bundle](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.mcpb)
+in a client that supports Node.js MCP bundles. For the CLI, download the
+[release tarball](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.tgz)
+into your project and use the local executable.
+
+```sh
+npm install --save-dev ./funnellint-0.1.0.tgz
+npx --no-install funnellint demo
+```
+
+For the client examples below you may point Node at the absolute path to
+`node_modules/funnellint/dist/cli.js` in that project.
+
 Use Node.js 24 or newer. For a local checkout, run `npm ci` and `npm run build`
 in the repository. Use `node /absolute/path/to/funnellint/dist/cli.js` wherever
 this guide uses `funnellint`. With a local package installation use `npx --no-install funnellint`.

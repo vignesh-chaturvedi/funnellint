@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FunnelLint · Catch broken tracking before you ship</title>
+<meta name="description" content="Replay a successful signup against a saved PostHog funnel. Catch missing events, reordered steps and renamed properties in Playwright, CI or your MCP client.">
+<meta name="theme-color" content="#102d27">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to demo</a>
+<header class="wrap"><a class="brand" href="#"><img width="40" height="40" alt="" src="./mark.svg">FunnelLint</a>
+<nav aria-label="Main"><a href="#setup">Quick start</a><a href="https://github.com/vignesh-chaturvedi/funnellint/blob/main/docs/setup.md">Docs</a>
+<a class="git" href="https://github.com/vignesh-chaturvedi/funnellint">GitHub <span aria-hidden="true">↗</span></a></nav></header>
+<main id="main">
+<section class="hero wrap">
+<div class="intro">
+<p class="eyebrow"><i></i>Open source · vVERSION</p>
+<h1>The signup<br>worked.<br><em>Did it count?</em></h1>
+<p class="lead">Catch broken tracking before you ship. Compare two Playwright runs against a saved PostHog funnel and see the first step that stopped counting.</p>
+<div class="actions"><a href="#setup" class="button">Try it locally <span aria-hidden="true">↓</span></a>
+<a class="link" href="https://github.com/vignesh-chaturvedi/funnellint/blob/main/docs/setup.md#connect-a-local-mcp-client">Connect MCP <span aria-hidden="true">↗</span></a></div>
+</div>
+<div class="lab" aria-label="Interactive signup example">
+<div class="bar"><span class="eyebrow">01 / Signup check</span><span class="ui">✓ UI passed</span></div>
+<div class="flow"><svg viewBox="0 0 530 90" width="530" height="90" aria-hidden="true" preserveAspectRatio="none">
+<defs><pattern id="points" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#568073"/></pattern></defs>
+<rect width="530" height="90" fill="url(#points)" opacity=".54"/>
+<g fill="none" stroke="#538474" stroke-width="1.5">
+<path d="M-8 6 C94 6 102 45 172 45 S255 4 332 4 S449 45 538 45"/>
+<path d="M-8 84 C94 84 102 45 172 45 S255 86 332 86 S449 45 538 45"/>
+<path d="M-8 22 C94 22 102 45 172 45 S255 20 332 20 S449 45 538 45"/>
+<path d="M-8 68 C94 68 102 45 172 45 S255 70 332 70 S449 45 538 45"/>
+<path d="M0 45H530" stroke="#bdff68" stroke-width="3"/>
+<path d="M327 45H530" class="stroke" stroke-width="3"/>
+<circle cx="121" cy="45" r="17" fill="#102d27" stroke="#bdff68" stroke-width="2.5"/>
+<path d="m114 45 5 5 9-10" stroke="#bdff68" stroke-width="3"/>
+<circle class="stroke" cx="404" cy="45" r="17" fill="#102d27" stroke-width="2.5"/>
+<path id="icon" class="stroke" d="m398 39 12 12m0-12-12 12" stroke-width="3"/>
+</g></svg></div>
+<div class="labels"><code>signup_started</code><code>signup_completed</code></div>
+<div class="values"><div><small>Saved filter</small><code>plan = "team"</code></div><div><small>Candidate</small><code id="actual">tier = "team"</code></div></div>
+<div class="verdict" role="status" aria-live="polite" aria-atomic="true"><h2 id="verdict">Regression at step 2</h2><p id="why">The event lost plan. The same value appeared under tier.</p></div>
+<div class="switch"><span class="eyebrow">Change the candidate</span>
+<div role="group" aria-label="Change candidate tracking">
+<button type="button" data-mode="renamed" aria-pressed="true">Renamed</button>
+<button type="button" data-mode="missing" aria-pressed="false">Missing</button>
+<button type="button" data-mode="partial" aria-pressed="false">Partial</button>
+<button type="button" data-mode="fixed" aria-pressed="false">Fixed</button>
+</div></div>
+</div>
+</section>
+<section class="wrap how" aria-labelledby="how">
+<div><p class="eyebrow">The workflow</p><h2 id="how">One journey.<br>Two builds.</h2></div>
+<ol>
+<li><div><h3>Choose a funnel</h3><p>Read a saved PostHog definition or start from an offline JSON example. Use ordered events and exact property filters.</p></div></li>
+<li><div><h3>Replay the same signup</h3><p>Run the baseline and candidate in separate Playwright contexts. Keep only the properties you choose.</p></div></li>
+<li><div><h3>Review the verdict</h3><p>Get the first mismatch in your terminal, MCP client or GitHub Actions. Incomplete evidence stays inconclusive.</p></div></li>
+</ol></section>
+<section class="install" id="setup"><div class="wrap">
+<p class="eyebrow">Quick start · Node.js 24+</p><h2>Break it. Then fix it.</h2>
+<p><a class="download" href="RELEASE_FILE.tgz">Download the CLI archive ↓</a> and run this in the same folder.<br>Press Enter to fix the signup. No API key required.</p>
+<div class="command"><code id="cmd">npx --yes ./funnellint-VERSION.tgz demo</code><button type="button" id="copy">Copy</button></div>
+<p id="notice" role="status"></p>
+<div class="downloads"><a href="RELEASE_FILE.mcpb">Download MCP bundle ↓</a><a href="https://github.com/vignesh-chaturvedi/funnellint/blob/main/docs/setup.md">Client setup ↗</a><a href="https://github.com/vignesh-chaturvedi/funnellint#use-the-github-action">GitHub Action ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap"><span>FunnelLint · MIT license</span><a href="https://github.com/vignesh-chaturvedi/funnellint/blob/main/SECURITY.md">Security</a><a href="https://github.com/vignesh-chaturvedi/funnellint/issues">Feedback ↗</a></footer>
+</body></html>

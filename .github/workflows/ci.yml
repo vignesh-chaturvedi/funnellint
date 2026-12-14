@@ -25,7 +25,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps --only-shell chromium
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: runner.os != 'Linux'
+        run: npx playwright install --only-shell chromium
       - run: npm run test:package
 
   test:
@@ -46,6 +49,9 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
+      - run: npm run build:site
+      - run: node scripts/test-site.mjs
+      - run: npm run build:release
       - name: Check the repaired browser journey with the CLI
         run: node dist/cli.js check test-results/signup-pass.json
       - name: Check the same capture with the packaged action

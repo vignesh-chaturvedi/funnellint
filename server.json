@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vignesh-chaturvedi/funnellint",
+  "title": "FunnelLint",
+  "version": "0.1.0",
+  "description": "Check if a saved PostHog funnel still counts a successful Playwright journey after a code change.",
+  "repository": {
+    "url": "https://github.com/vignesh-chaturvedi/funnellint",
+    "source": "github"
+  },
+  "websiteUrl": "https://vignesh-chaturvedi.github.io/funnellint/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "funnellint",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "POSTHOG_HOST",
+          "description": "Optional HTTPS origin for live imports",
+          "isRequired": false
+        },
+        {
+          "name": "POSTHOG_PROJECT_ID",
+          "description": "Optional numeric test project ID",
+          "isRequired": false
+        },
+        {
+          "name": "POSTHOG_PERSONAL_API_KEY",
+          "description": "Optional project-scoped key with insight:read access",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

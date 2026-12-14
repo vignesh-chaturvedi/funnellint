@@ -1,6 +1,10 @@
 {
   "name": "funnellint",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "mcpName": "io.github.vignesh-chaturvedi/funnellint",
+  "homepage": "https://vignesh-chaturvedi.github.io/funnellint/",
+  "bugs": { "url": "https://github.com/vignesh-chaturvedi/funnellint/issues" },
+  "keywords": ["mcp", "posthog", "analytics", "playwright", "funnels", "regression-testing"],
   "description": "Check analytics funnels for regressions in browser tests.",
   "license": "MIT",
   "repository": {
@@ -26,6 +30,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "build:action": "node scripts/build-action.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build:release": "npm run build && node scripts/build-release.mjs",
     "start": "node dist/cli.js",
     "test": "npm run build && node scripts/build-action.mjs --check && node --test test/*.test.mjs",
     "test:browser": "npm run build && playwright test test/signup.spec.mjs --workers=1",
