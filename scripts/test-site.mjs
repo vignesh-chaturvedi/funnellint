@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
+import pkg from '../package.json' with { type: 'json' };
 
 const browser = await chromium.launch();
 try {
@@ -14,6 +15,8 @@ try {
     const url = process.env.SITE_URL ?? pathToFileURL(resolve('public/index.html')).href;
     await page.goto(url);
     await page.waitForSelector('[data-status=regression]', { timeout: 5000 });
+    const record = await page.getByRole('link', { name: 'MCP Registry' }).getAttribute('href');
+    assert.equal(record, `https://registry.modelcontextprotocol.io/v0.1/servers/${encodeURIComponent(pkg.mcpName)}/versions/${pkg.version}`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
     if (process.env.PREVIEW_DIR) {
       await page.screenshot({ path: resolve(process.env.PREVIEW_DIR, 'site-' + width + '.png'), fullPage: width === 375 });

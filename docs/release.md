@@ -23,7 +23,11 @@
    to publish the standalone bundle only. Choose one per version. Run **validate**
    for a dry run. The workflow verifies checksums and a pinned publisher before
    [registry authentication](https://modelcontextprotocol.io/registry/github-actions).
-   Verify the public record and test an install from a fresh project.
+   Verify the public record and test an install from a fresh project. Refresh
+   the SHA-256 example in docs/setup.md from the published bundle and confirm
+   it matches the registry record. [Registry versions are immutable](https://modelcontextprotocol.io/registry/versioning).
+   If you publish a bundle first, include both package formats in the next
+   version after npm is available.
 
 Pages builds the static demo from main. Set the Pages source to GitHub Actions.
 To preview locally run `npm run build:site`, open `public/index.html` and run

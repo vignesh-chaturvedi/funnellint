@@ -3,7 +3,7 @@
 ![FunnelLint — Catch broken tracking before you ship](docs/assets/banner.svg)
 
 [Interactive demo](https://vignesh-chaturvedi.github.io/funnellint/) · [Quick start](#try-it-locally) · [MCP clients](docs/setup.md#connect-a-local-mcp-client) ·
-[Playwright](#check-your-own-playwright-journey) · [GitHub Action](#use-the-github-action) ·
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vignesh-chaturvedi%2Ffunnellint/versions/0.1.0) · [Playwright](#check-your-own-playwright-journey) · [GitHub Action](#use-the-github-action) ·
 [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 Will this change stop a saved funnel from counting a successful signup?

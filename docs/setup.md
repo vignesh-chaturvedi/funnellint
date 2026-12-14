@@ -1,7 +1,32 @@
 # First run
 
-Download the [versioned MCP bundle](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.mcpb)
-in a client that supports Node.js MCP bundles. For the CLI, download the
+Use Node.js 24 or newer. Choose the standalone bundle for an MCP client or the
+CLI archive for terminal checks and Playwright.
+
+## Install the standalone MCP server
+
+Look up `io.github.vignesh-chaturvedi/funnellint` in the
+[official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vignesh-chaturvedi%2Ffunnellint/versions/0.1.0).
+Download the [v0.1.0 bundle](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.mcpb).
+Compare the file's SHA-256 with `fileSha256` in the registry record before opening
+it. Open the verified file in a client that supports Node.js MCP bundles.
+
+For a client that accepts a local command, run the following in the download
+directory on macOS or Linux. Stop if verification fails.
+
+```sh
+echo "11b426ac36e1044812099f0854574e28fbe6454f9f425d3f37c53b744bc44d04  funnellint-0.1.0.mcpb" | shasum -a 256 -c - &&
+  unzip funnellint-0.1.0.mcpb -d funnellint-0.1.0
+```
+
+Keep the extracted folder in a permanent location. Use the absolute path to
+`funnellint-0.1.0/server/index.mjs` in place of the path to `dist/cli.js`
+in the [client examples](#connect-a-local-mcp-client). The bundle includes
+its dependencies. [Verify the connection](#verify-the-connection) with no API key.
+
+## Install the CLI
+
+Download the
 [release tarball](https://github.com/vignesh-chaturvedi/funnellint/releases/download/v0.1.0/funnellint-0.1.0.tgz)
 into your project and use the local executable.
 
@@ -13,7 +38,7 @@ npx --no-install funnellint demo
 For the client examples below you may point Node at the absolute path to
 `node_modules/funnellint/dist/cli.js` in that project.
 
-Use Node.js 24 or newer. For a local checkout, run `npm ci` and `npm run build`
+For a local checkout, run `npm ci` and `npm run build`
 in the repository. Use `node /absolute/path/to/funnellint/dist/cli.js` wherever
 this guide uses `funnellint`. With a local package installation use `npx --no-install funnellint`.
 
@@ -77,7 +102,8 @@ The link identifies a funnel. The process environment controls API access.
 
 ## Connect a local MCP client
 
-Build the checkout first. For each client below, replace the absolute path.
+Use the bundle, an installed package or a built checkout. Replace the absolute
+path in your client's example with the entry point you chose above.
 If a desktop client cannot find Node, replace `node` with the full path from
 `node -p "process.execPath"`. The server speaks stdio with no CLI arguments.
 It needs no PostHog credentials for the example or for importing a saved JSON object.
