@@ -412,8 +412,11 @@ delivery to an analytics provider or predict a production conversion rate.
 | 4 · Automation · Complete | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
 | 5 · Integration validation | [Replay synthetic signups against a saved PostHog funnel](#verify-a-saved-signup-funnel). |
 | 6 · Onboarding | Run an offline demo, initialize a project and diagnose PostHog access. |
+| 7 · Package validation | Install a tarball in a [separate signup app](examples/signup/README.md) and check both builds. |
 
 ## Contributing
+
+See the [development guide](CONTRIBUTING.md) and [security notes](SECURITY.md).
 
 Run `npm test` for unit, CLI, Action and MCP tests. Run `npm run test:browser`
 for the [Chromium suite](#see-a-tracking-regression-in-chromium). After changing

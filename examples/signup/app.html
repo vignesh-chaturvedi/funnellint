@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Example team signup</title>
+<form><label>Team name <input required></label><button>Create team</button></form>
+<p role="status"></p>
+<script>
+  const track = (event, properties = {}) => fetch('/e/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event, properties })
+  });
+  document.querySelector('form').onsubmit = async event => {
+    event.preventDefault();
+    await track('signup_started');
+    const response = await fetch('/teams', { method: 'POST', body: document.querySelector('input').value });
+    if (!response.ok) throw new Error('Could not create team');
+    const key = location.pathname === '/candidate' ? 'tier' : 'plan';
+    await track('signup_completed', { [key]: 'team', privateField: 'must-stay-local' });
+    document.querySelector('[role=status]').textContent = 'Team created';
+  };
+</script>
+</html>

@@ -106,6 +106,9 @@ test('reads only the configured PostHog project and keeps upstream errors privat
       res.end(JSON.stringify(insight));
     } else if (id === '45') {
       res.end('invalid-response');
+    } else if (id === '46') {
+      res.write('{"description":"');
+      res.end('x'.repeat(2 * 1024 * 1024) + '"}');
     } else if (id === '12345678') {
       res.end(JSON.stringify({ ...insight, id: 12345678 }));
     } else {
@@ -140,7 +143,7 @@ test('reads only the configured PostHog project and keeps upstream errors privat
   ]));
 
   for (const [id, reason] of [
-    [43, /reach PostHog/], [44, /did not match/], [45, /JSON/],
+    [43, /reach PostHog/], [44, /did not match/], [45, /JSON/], [46, /2 MiB/],
     [`${host}/project/7/insights/12345678`, /did not match/],
     [401, /insight:read/], [403, /insight:read/], [404, /not found/], [429, /rate limit/], [500, /HTTP 500/],
   ]) {

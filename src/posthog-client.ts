@@ -55,6 +55,25 @@ function requestSettings(reference: string | number) {
   return { id, field, endpoint, key };
 }
 
+// A saved definition needs no chart results. Bound the decoded body even for chunked responses.
+async function readInsight(response: Response) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new PostHogError('PostHog returned an empty response.');
+  const parts: Uint8Array[] = [];
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length;
+    if (bytes > 2 * 1024 * 1024) {
+      await reader.cancel().catch(() => {});
+      throw new PostHogError('The saved insight exceeds the 2 MiB import limit.');
+    }
+    parts.push(value);
+  }
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts))) as unknown;
+}
+
 async function fetchInsight(reference: string | number) {
   const { id, field, endpoint, key } = requestSettings(reference);
   let response: Response;
@@ -79,8 +98,9 @@ async function fetchInsight(reference: string | number) {
 
   let insight: unknown;
   try {
-    insight = await response.json();
-  } catch {
+    insight = await readInsight(response);
+  } catch (error) {
+    if (error instanceof PostHogError) throw error;
     throw new PostHogError('Could not read the PostHog response as JSON.');
   }
   const actual = insight && typeof insight === 'object' && (insight as Record<string, unknown>)[field];

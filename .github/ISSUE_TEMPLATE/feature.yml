@@ -1,0 +1,16 @@
+name: Request a capability
+description: Describe a tracking problem FunnelLint could solve
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What did you need to check?
+      description: Use a synthetic scenario and omit customer data and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a useful result look like?
+    validations:
+      required: true

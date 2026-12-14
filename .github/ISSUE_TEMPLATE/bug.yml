@@ -1,0 +1,26 @@
+name: Tracking result or setup issue
+description: Report a reproducible problem with synthetic data
+body:
+  - type: markdown
+    attributes:
+      value: Leave out secrets, raw analytics, private insight URLs and personal data. See SECURITY.md for private reports.
+  - type: textarea
+    id: version
+    attributes:
+      label: Version and environment
+      description: Include the FunnelLint version, Node version, OS and client.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal synthetic reproduction
+      description: Which command or tool did you run? Include a small example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
