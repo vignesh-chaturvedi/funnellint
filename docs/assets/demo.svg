@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 390" width="1050" height="390" role="img" aria-labelledby="title">
+  <title id="title">A successful signup drops plan from the completion event. Restoring the property repairs the funnel.</title>
+  <style>
+    text { font: 22px ui-monospace, Menlo, Consolas, monospace; fill: #f8f9f3 }
+    .dim { fill: #adc4bb } .bad { fill: #ff987d } .ok { fill: #bdff68 }
+    .label { font-size: 17px; letter-spacing: 1.4px }
+    @media (prefers-reduced-motion: no-preference) {
+      .one,.two,.three { animation: step 9s ease-out infinite }
+      .two { animation-name: diagnosis } .three { animation-name: repair }
+      @keyframes step { 0%,4% { opacity:0 } 7%,98% { opacity:1 } 100% { opacity:0 } }
+      @keyframes diagnosis { 0%,17% { opacity:0 } 20%,98% { opacity:1 } 100% { opacity:0 } }
+      @keyframes repair { 0%,47% { opacity:0 } 50%,98% { opacity:1 } 100% { opacity:0 } }
+    }
+  </style>
+  <rect width="1050" height="390" rx="20" fill="#102d27"/>
+  <g transform="translate(25 13) scale(.65)"><path fill="#bdff68" d="M9 15h46l-5 9H14zm8 14h24l-8 9H22z"/><path d="m27 46 7 6 18-21" fill="none" stroke="#bdff68" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text class="dim label" x="82" y="41">FUNNELLINT / SYNTHETIC SIGNUP</text>
+  <path d="M0 68H1050" stroke="#36554b"/>
+  <text x="40" y="117"><tspan class="ok">$</tspan> funnellint demo</text>
+  <g class="one">
+    <text x="40" y="167" class="ok">PASS</text>
+    <text x="265" y="167">UI reported “Team created”</text>
+  </g>
+  <g class="two">
+    <text x="40" y="211" class="bad">REGRESSION</text>
+    <text x="265" y="211">Step 2 · signup_completed</text>
+    <text x="265" y="248" class="dim">Expected plan = team. Received tier = team.</text>
+  </g>
+  <g class="three">
+    <text x="40" y="302" class="dim">REPAIR</text>
+    <text x="265" y="302">Restore <tspan class="ok">plan</tspan> on the completion event.</text>
+    <text x="40" y="346" class="ok">PASS</text>
+    <text x="265" y="346">Both traces match the funnel.</text>
+  </g>
+</svg>

@@ -1,5 +1,11 @@
 # FunnelLint
 
+![FunnelLint — Catch broken tracking before you ship](docs/assets/banner.svg)
+
+[Quick start](#try-it-locally) · [MCP clients](docs/setup.md#connect-a-local-mcp-client) ·
+[Playwright](#check-your-own-playwright-journey) · [GitHub Action](#use-the-github-action) ·
+[Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
+
 Will this change stop a saved funnel from counting a successful signup?
 
 Imagine a signup page still works after a refactor. Its completion event now sends
@@ -10,6 +16,17 @@ Run the same Playwright journey on two builds and compare their PostHog
 events against a saved funnel. The [CLI](#check-from-the-command-line),
 [GitHub Action](#use-the-github-action) and read-only [Model Context Protocol
 (MCP) server](#connect-an-mcp-client) share the same checker.
+
+![A signup succeeds but the funnel misses step 2 until plan is restored](docs/assets/demo.svg)
+
+| Build | Completion properties | UI | Funnel requiring `plan = team` |
+| --- | --- | --- | --- |
+| Baseline | `{"plan":"team"}` | Team created | Pass |
+| Candidate | `{"tier":"team"}` | Team created | Regression at step 2 |
+| Repaired | `{"plan":"team"}` | Team created | Pass |
+
+If capture is incomplete, FunnelLint reports **inconclusive**. The
+[standalone example](examples/signup/README.md) reproduces the change locally.
 
 ## Try it locally
 
@@ -413,6 +430,10 @@ delivery to an analytics provider or predict a production conversion rate.
 | 5 · Integration validation | [Replay synthetic signups against a saved PostHog funnel](#verify-a-saved-signup-funnel). |
 | 6 · Onboarding | Run an offline demo, initialize a project and diagnose PostHog access. |
 | 7 · Package validation | Install a tarball in a [separate signup app](examples/signup/README.md) and check both builds. |
+| 8 · Examples and guides | Inspect the signup comparison, client setup and data flow. |
+
+Next we want to hear which unsupported funnel rules block real projects.
+Share a synthetic example in [Issues](https://github.com/vignesh-chaturvedi/funnellint/issues).
 
 ## Contributing
 
