@@ -44,12 +44,18 @@ when it catches the defect, confirms the same report through MCP and verifies
 the repaired build. The fixture uses the real PostHog JavaScript SDK and
 fulfills requests locally. No account or running app is required.
 
-Replay any of the three [browser captures](#check-from-the-command-line)
-without starting Chromium again.
+The suite also checks a funnel with the same events and no property filters.
+That funnel still counts a signup after the property rename. It misses the
+signup if the completion event disappears or fires before the start event.
+
+Replay the [browser captures](#check-from-the-command-line) without starting
+Chromium again.
 
 ```sh
 node dist/cli.js check test-results/signup-pass.json
 node dist/cli.js check test-results/signup-regression.json
+node dist/cli.js check test-results/signup-missing.json
+node dist/cli.js check test-results/signup-reversed.json
 node dist/cli.js check test-results/signup-inconclusive.json
 ```
 
@@ -283,6 +289,35 @@ filters and format version appear in the output. Review names and filter values
 before sharing them or committing a definition. Import again after editing the
 saved insight to pick up its changes.
 
+### Verify a saved signup funnel
+
+In a test project, save a sequential funnel with `signup_started` followed by
+`signup_completed`. Use the default 14-day window and leave all filters off.
+You can test the definition even if the project has no events.
+
+Run the [Chromium suite](#see-a-tracking-regression-in-chromium) first. With
+the [read-only API settings](#read-from-a-project) configured and `jq` installed,
+replace `SignUp42` with your insight ID. This command swaps the saved definition
+into a local browser capture. It sends no signup events to PostHog.
+
+```sh
+node dist/cli.js import-posthog SignUp42 \
+  | jq -e --slurpfile run test-results/signup-missing.json '$run[0] + {funnel: .}' \
+  | node dist/cli.js check -
+```
+
+Expect a **regression** at step 2 and exit code 1. Change the capture filename
+to try the other cases. If you add an exact `plan = team` filter to step 2,
+only the property rename changes the verdict.
+
+| Capture in `test-results/` | No filters | Step 2 requires `plan = team` |
+| --- | --- | --- |
+| `signup-pass.json` | Pass | Pass |
+| `signup-regression.json` | Pass | Missing `plan`, possible rename to `tier` |
+| `signup-missing.json` | Missing completion | Missing completion |
+| `signup-reversed.json` | Completion out of order | Completion out of order |
+| `signup-inconclusive.json` | Inconclusive | Inconclusive |
+
 ### What the import covers
 
 - Use an [ordered funnel](https://posthog.com/docs/product-analytics/funnels)
@@ -371,6 +406,7 @@ delivery to an analytics provider or predict a production conversion rate.
 | 2 · PostHog · Complete | Import a saved funnel into a small, versioned local definition. |
 | 3 · Playwright · Complete | Capture allowlisted fields during a test and compare the baseline with a candidate build. |
 | 4 · Automation · Complete | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
+| 5 · Integration validation | [Replay synthetic signups against a saved PostHog funnel](#verify-a-saved-signup-funnel). |
 
 ## Contributing
 

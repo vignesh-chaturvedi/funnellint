@@ -24,14 +24,19 @@
 
     document.querySelector('form').addEventListener('submit', event => {
       event.preventDefault();
-      posthog.capture('signup_started', { plan: 'not-approved-on-this-step' });
+      const reversed = location.pathname === '/reversed';
+      const start = () => posthog.capture('signup_started', { plan: 'not-approved-on-this-step' });
+      if (!reversed) start();
       posthog.capture('unrelated_event', { internal: 'private' });
-      const key = location.pathname === '/renamed' ? 'tier' : 'plan';
-      posthog.capture('signup_completed', {
-        [key]: 'team',
-        team_name: document.querySelector('input').value,
-        email: 'synthetic@example.test',
-      });
+      if (location.pathname !== '/missing') {
+        const key = location.pathname === '/renamed' ? 'tier' : 'plan';
+        posthog.capture('signup_completed', {
+          [key]: 'team',
+          team_name: document.querySelector('input').value,
+          email: 'synthetic@example.test',
+        });
+      }
+      if (reversed) start();
       document.querySelector('[role=status]').textContent = 'Team created';
     });
   </script>

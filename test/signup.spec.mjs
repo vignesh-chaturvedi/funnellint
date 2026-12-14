@@ -12,12 +12,21 @@ const insight = JSON.parse(readFileSync(new URL('../examples/team-signups.postho
 const origin = 'https://signup.test';
 let client;
 let funnel;
+let eventsOnly;
+
+async function importFunnel(insight) {
+  const imported = await client.callTool({ name: 'import_posthog_funnel', arguments: { insight } });
+  expect(imported.isError).toBeFalsy();
+  return imported.structuredContent;
+}
 
 test.beforeAll(async () => {
   client = await connectClient();
-  const imported = await client.callTool({ name: 'import_posthog_funnel', arguments: { insight } });
-  expect(imported.isError).toBeFalsy();
-  funnel = imported.structuredContent;
+  funnel = await importFunnel(insight);
+  const unfiltered = structuredClone(insight);
+  unfiltered.query.source.series[1].properties = [];
+  eventsOnly = await importFunnel(unfiltered);
+  expect(eventsOnly.steps).toEqual([{ event: 'signup_started' }, { event: 'signup_completed' }]);
 });
 
 test.afterAll(async () => { await client?.close(); });
@@ -81,6 +90,36 @@ test('restoring the property makes the same check pass', async ({ browser }, tes
   expect(result.report.status).toBe('pass');
   await saveInput(testInfo, 'signup-pass.json', result.input);
 });
+
+test('renaming an unfiltered property keeps both signups in the funnel', async ({ browser }) => {
+  const { input, report } = await checkPostHog({ browser, funnel: eventsOnly, ...options });
+  expect(input.baseline[1].properties).toEqual({ plan: 'team' });
+  expect(input.candidate[1].properties).toEqual({ tier: 'team' });
+  expect(report.status).toBe('pass');
+});
+
+for (const [build, reason, events] of [
+  ['missing', 'missing_event', ['signup_started']],
+  ['reversed', 'out_of_order', ['signup_completed', 'signup_started']],
+]) {
+  test(`the unfiltered funnel reports ${reason} after a successful signup`, async ({ browser }, testInfo) => {
+    const { input, report, warnings } = await checkPostHog({
+      browser, funnel: eventsOnly, ...options, candidate: origin + '/' + build,
+    });
+    expect(warnings).toEqual({ baseline: [], candidate: [] });
+    expect(input.candidate.map(item => item.event)).toEqual(events);
+    expect(input.candidateComplete).toBe(true);
+    expect(report.status).toBe('regression');
+    expect(report.issue).toMatchObject({ trace: 'candidate', step: 2, event: 'signup_completed', reason });
+    const check = args => client.callTool({ name: 'check_funnel', arguments: args });
+    expect((await check(input)).structuredContent).toEqual(report);
+    const partial = await check({ ...input, candidateComplete: false });
+    expect(partial.structuredContent).toMatchObject({
+      status: 'inconclusive', issue: { trace: 'candidate', reason: 'incomplete_trace' },
+    });
+    await saveInput(testInfo, `signup-${build}.json`, input);
+  });
+}
 
 test('unconfirmed captures stay inconclusive and unrelated requests are ignored', async ({ browser }, testInfo) => {
   const result = await checkPostHog({
