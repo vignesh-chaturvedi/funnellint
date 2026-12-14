@@ -1,0 +1,127 @@
+# First run
+
+Use Node.js 24 or newer. For a local checkout, run `npm ci` and `npm run build`
+in the repository. Use `node /absolute/path/to/funnellint/dist/cli.js` wherever
+this guide uses `funnellint`. With a local package installation use `npx --no-install funnellint`.
+
+## Reproduce a tracking failure
+
+Run `funnellint demo`. The signup succeeds but its completion event has lost
+the required `plan` key. Press Enter to restore it or type `q` to quit.
+The demo runs offline and writes nothing. It exits successfully after showing
+the expected results. Use `demo --yes` for a replay without prompts.
+
+1. In an empty directory run `funnellint init` and press Enter. In a script use
+   `funnellint init --demo`. This creates `funnellint.json` and refuses to overwrite it.
+2. Run `funnellint doctor`. It checks the config and the bundled example locally.
+3. Save this as `traces.json`. Set either completeness flag to false if capture
+   stopped early or missed a source.
+
+```json
+{
+  "baseline": [
+    { "event": "signup_started" },
+    { "event": "signup_completed", "properties": { "plan": "team" } }
+  ],
+  "candidate": [
+    { "event": "signup_started" },
+    { "event": "signup_completed", "properties": { "tier": "team" } }
+  ],
+  "baselineComplete": true,
+  "candidateComplete": true
+}
+```
+
+4. Run `funnellint check --configured traces.json`. Expect a step 2 regression
+   and exit code 1. Change `tier` to `plan` in the candidate and run again for exit 0.
+   Use `--json` for the structured result. Missing evidence exits 2. Input and
+   setup failures exit 3.
+
+The configured check accepts traces only. For a self-contained file with its own
+`funnel`, use `funnellint check file.json`. That command always runs offline.
+
+## Connect one saved PostHog funnel
+
+In a new directory, run `funnellint init` and paste a plain insight URL without
+query parameters. Or use `funnellint init --insight https://us.posthog.com/project/7/insights/SignUp42`
+with your own link. Keep the resulting local config out of version control.
+The link identifies a funnel. The process environment controls API access.
+
+- Set `POSTHOG_HOST` to the HTTPS origin, for example `https://us.posthog.com`.
+  Set `POSTHOG_PROJECT_ID` to the numeric project ID. Both must match the link.
+- Create a short-lived [personal key](https://posthog.com/docs/api/personal-api-keys)
+  for just this test project with [insight:read](https://posthog.com/docs/api/insights).
+  Inject `POSTHOG_PERSONAL_API_KEY` using your secret manager. Keep keys out of config,
+  commands, prompts, screenshots and Git. Never expose them to untrusted code.
+- Run `funnellint doctor` for offline diagnostics. Run `funnellint doctor --live`
+  for a single read of the definition. An access error means you should check the
+  host, project, expiration and scope. An unsupported option calls for a simpler
+  [saved funnel](../README.md#what-the-import-covers).
+- Run `funnellint check --configured traces.json` to fetch the current definition
+  on each check. A property rename only matters if a filter requires that property.
+  To run offline in CI, use a reviewed snapshot and a complete check file.
+  Revoke the test key after validation.
+
+## Connect a local MCP client
+
+Build the checkout first. For each client below, replace the absolute path.
+If a desktop client cannot find Node, replace `node` with the full path from
+`node -p "process.execPath"`. The server speaks stdio with no CLI arguments.
+It needs no PostHog credentials for the example or for importing a saved JSON object.
+For authenticated reads supply the three environment variables to the server
+process through a trusted launcher. The server ignores project config and expects
+an explicit insight reference.
+
+### Codex
+
+```sh
+codex mcp add funnellint -- node /absolute/path/to/funnellint/dist/cli.js
+```
+
+Use `codex mcp list` to verify registration. [Codex MCP guide](https://developers.openai.com/codex/mcp/)
+
+### Claude Code
+
+```sh
+claude mcp add --transport stdio funnellint -- node /absolute/path/to/funnellint/dist/cli.js
+```
+
+Check `/mcp` in a fresh session. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
+
+### Claude Desktop and Cursor
+
+Merge this entry into the existing `mcpServers` object. Use
+[Claude Desktop's developer settings](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+to edit `claude_desktop_config.json`, then restart the app. For
+[Cursor](https://cursor.com/docs/context/mcp) use the project's `.cursor/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "funnellint": { "command": "node", "args": ["/absolute/path/to/funnellint/dist/cli.js"] }
+  }
+}
+```
+
+### VS Code
+
+Merge this into [`.vscode/mcp.json`](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+Review the command before starting the server.
+
+```json
+{
+  "servers": {
+    "funnellint": { "type": "stdio", "command": "node", "args": ["/absolute/path/to/funnellint/dist/cli.js"] }
+  }
+}
+```
+
+### Verify the connection
+
+Ask the client to run this check.
+
+> Call get_example. Pass the full structured result to check_funnel. Which step
+> stopped counting? Restore the missing property in a copy and check again.
+
+Expect a regression followed by a pass. A terminal running the server directly
+will wait quietly for a client. Use `demo` for human-readable output.

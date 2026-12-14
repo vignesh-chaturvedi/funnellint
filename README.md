@@ -19,8 +19,12 @@ Use Node.js 24 or newer and npm.
 git clone https://github.com/vignesh-chaturvedi/funnellint.git
 cd funnellint
 npm ci
-npm test
+npm run build
+node dist/cli.js demo
 ```
+
+Press Enter to repair the synthetic signup. Use `demo --yes` for automatic replay.
+See the [setup guide](docs/setup.md) to configure a project or connect a client.
 
 Try the [synthetic signup](src/team-signups.json) without a browser or PostHog
 account. This example intentionally exits with code `1`. Look for the missing
@@ -407,6 +411,7 @@ delivery to an analytics provider or predict a production conversion rate.
 | 3 · Playwright · Complete | Capture allowlisted fields during a test and compare the baseline with a candidate build. |
 | 4 · Automation · Complete | Run the same checker from MCP, the command line, and a reusable GitHub Action. |
 | 5 · Integration validation | [Replay synthetic signups against a saved PostHog funnel](#verify-a-saved-signup-funnel). |
+| 6 · Onboarding | Run an offline demo, initialize a project and diagnose PostHog access. |
 
 ## Contributing
 

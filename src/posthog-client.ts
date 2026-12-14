@@ -29,7 +29,17 @@ function insightId(reference: string | number, host: URL, project: string) {
   return { id: match[2]!, field: 'short_id' } as const;
 }
 
-async function fetchInsight(reference: string | number) {
+export function validateReference(reference: string, checkEnvironment = false) {
+  const link = URL.parse(reference);
+  const path = link?.pathname.match(/^\/project\/([1-9]\d*)\/insights\/[A-Za-z0-9_-]{8}\/?$/);
+  if (!link || !path || reference !== link.origin + link.pathname) {
+    throw new PostHogError('Use a plain HTTPS link like https://us.posthog.com/project/7/insights/SignUp42 without query parameters.');
+  }
+  configuredHost(link.origin);
+  if (checkEnvironment) requestSettings(reference);
+}
+
+function requestSettings(reference: string | number) {
   const { POSTHOG_HOST: host, POSTHOG_PROJECT_ID: project, POSTHOG_PERSONAL_API_KEY: key } = process.env;
   if (!host || !project || !positiveId.test(project) || !key?.trim()) {
     throw new PostHogError(
@@ -42,7 +52,11 @@ async function fetchInsight(reference: string | number) {
   const endpoint = new URL(`/api/projects/${project}/insights/${id}/`, origin);
   endpoint.searchParams.set('basic', 'true');
   endpoint.searchParams.set('refresh', 'force_cache');
+  return { id, field, endpoint, key };
+}
 
+async function fetchInsight(reference: string | number) {
+  const { id, field, endpoint, key } = requestSettings(reference);
   let response: Response;
   try {
     response = await fetch(endpoint, {
